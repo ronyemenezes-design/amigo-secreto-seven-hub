@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Amigo Secreto — Seven Hub 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --vinho:#6A0E21; --vinho2:#6A0E21; --vermelho:#C8102E; --coral:#F26B5B;
+    --dourado:#D4AF37; --branco:#FFFFFF; --creme:#FFF6EC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Montserrat,system-ui,sans-serif;min-height:100vh;color:var(--branco);
+    background:linear-gradient(180deg,#610A1E 0%,#5a0a1c 40%,#460816 100%);
+    display:flex;flex-direction:column;overflow-x:hidden}
+  header,footer{text-align:center;padding:18px 12px}
+  header{background:linear-gradient(180deg,#6A0E21,#610A1E);padding:0 12px}
+  header img{width:100%;max-width:440px;height:auto;display:block;margin:0 auto}
+  footer{margin-top:auto;border-top:1px solid rgba(212,175,55,.35);font-size:12px;opacity:.95}
+  footer .logos{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  footer .chip{border-radius:12px;padding:8px 12px;display:flex;align-items:center;justify-content:center;height:72px}
+  footer .chip img{max-height:60px;max-width:110px;display:block}
+  footer .logos{gap:10px}
+  footer .chip.claro{background:#fff}
+  footer .chip.preto{background:#000;padding:6px}
+  .logo-fallback{font-weight:700;letter-spacing:.5px;color:var(--dourado)}
+  main{width:100%;max-width:560px;margin:0 auto;padding:12px 16px 32px;position:relative;z-index:2}
+  .card{background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.45);border-radius:18px;
+    padding:22px 18px;margin-bottom:16px;backdrop-filter:blur(4px)}
+  h1{font-size:24px;font-weight:800;text-align:center;line-height:1.25}
+  h1 span{color:var(--dourado)}
+  h2{font-size:18px;font-weight:700;margin-bottom:10px;color:var(--dourado)}
+  p{line-height:1.5}
+  .center{text-align:center}
+  .muted{opacity:.8;font-size:14px}
+  .btn{display:inline-block;border:0;border-radius:999px;padding:13px 22px;font:700 15px Montserrat,sans-serif;
+    cursor:pointer;background:var(--vermelho);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);text-decoration:none}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.gold{background:var(--dourado);color:var(--vinho)}
+  .btn.ghost{background:transparent;border:1.5px solid var(--dourado);color:var(--dourado);box-shadow:none}
+  .btn.sm{padding:8px 14px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+  .info{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+  .info b{color:var(--dourado)}
+  .big-name{font-size:30px;font-weight:800;color:var(--dourado);text-align:center;margin:14px 0;word-break:break-word}
+  .hidden{display:none!important}
+  /* presente */
+  .gift{width:150px;height:150px;margin:60px auto 20px;position:relative;cursor:pointer}
+  .gift .box{position:absolute;bottom:0;left:15px;width:120px;height:90px;background:var(--vermelho);border-radius:6px}
+  .gift .lid{position:absolute;top:28px;left:5px;width:140px;height:32px;background:var(--coral);border-radius:6px;transition:transform .7s ease}
+  .gift .rv{position:absolute;left:66px;top:28px;width:18px;height:122px;background:var(--dourado)}
+  .gift .bow{position:absolute;top:2px;left:50px;width:50px;height:30px}
+  .gift .bow:before,.gift .bow:after{content:"";position:absolute;width:26px;height:26px;border:6px solid var(--dourado);border-radius:50% 50% 0 50%}
+  .gift .bow:after{right:0;border-radius:50% 50% 50% 0}
+  .gift.shake{animation:shake .5s ease 3}
+  .gift.open .lid,.gift.open .bow{transform:translate(40px,-40px) rotate(20deg);transition:transform .7s ease}
+  @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+  .reveal{animation:pop .6s ease}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+  /* neve */
+  .snow{position:fixed;top:-10px;color:#fff;opacity:.7;pointer-events:none;z-index:1;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  .confetti{position:fixed;top:-10px;width:9px;height:14px;pointer-events:none;z-index:5;animation:conf 2.8s ease-in forwards}
+  @keyframes conf{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+  /* admin */
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+  input,textarea{width:100%;border-radius:10px;border:1px solid rgba(212,175,55,.5);background:rgba(0,0,0,.25);
+    color:#fff;padding:10px;font:14px Montserrat,sans-serif}
+  textarea{min-height:170px;resize:vertical}
+  .err{background:rgba(200,16,46,.25);border:1px solid var(--coral);border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+  .ok{background:rgba(212,175,55,.15);border:1px solid var(--dourado);border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+  th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.15);vertical-align:middle}
+  th{color:var(--dourado)}
+  .stats{display:flex;gap:10px;justify-content:center;margin-top:8px}
+  .stat{flex:1;min-width:0;background:rgba(0,0,0,.2);border-radius:12px;padding:10px 6px;text-align:center;font-size:12px}
+  .stat b{display:block;font-size:22px;color:var(--dourado)}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--dourado);color:var(--vinho);
+    padding:10px 18px;border-radius:999px;font-weight:700;z-index:10}
+</style>
+</head>
+<body>
+<header>
+  <img src="logos/seven-hub.png" alt="Seven Hub — Work, Office, Connections" onerror="this.outerHTML='<div class=\'logo-fallback\' style=\'font-size:22px\'>SEVEN HUB</div>'">
+</header>
+
+<main id="app"></main>
+
+<footer>
+  <div class="logos">
+    <div class="chip claro"><img src="logos/seven-contabilidade.png" alt="Seven Contabilidade" onerror="this.outerHTML='<span class=\'logo-fallback\'>Seven Contabilidade</span>'"></div>
+    <div class="chip"><img src="logos/menezes-advocacia.png" alt="Menezes Advocacia" onerror="this.outerHTML='<span class=\'logo-fallback\'>Menezes Advocacia</span>'"></div>
+    <div class="chip preto"><img src="logos/mini-terraplanagem.png" alt="MINI Terraplanagem e Escavação" onerror="this.outerHTML='<span class=\'logo-fallback\'>MINI Terraplanagem</span>'"></div>
+  </div>
+  Confraternização 2026 · Seven Hub
+</footer>
+
+<script>
+/* ===== LÓGICA PURA (testável) ===== */
+function normalizePhone(input){
+  let d = String(input||'').replace(/\D/g,'');
+  if (d.length===13 && d.startsWith('55')) d = d.slice(2);
+  if (d.length===12 && d.startsWith('0')) d = d.slice(1);
+  if (d.length!==11) return null;
+  const ddd = +d.slice(0,2);
+  if (ddd<11 || d[1]==='0' || d[2]!=='9') return null;
+  return d; // canônico: DDD + 9 dígitos (11 dígitos)
+}
+function formatPhone(d){ return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`; }
+
+function randInt(n){ // inteiro uniforme em [0,n) via CSPRNG, sem viés
+  const lim = Math.floor(0x100000000 / n) * n, b = new Uint32Array(1);
+  do { crypto.getRandomValues(b); } while (b[0] >= lim);
+  return b[0] % n;
+}
+function derangement(n){ // permutação aleatória sem pontos fixos (rejeição: uniforme entre os derangements)
+  if (n<2) throw new Error('Mínimo de 2 participantes');
+  for(;;){
+    const p = [...Array(n).keys()];
+    for (let i=n-1;i>0;i--){ const j=randInt(i+1); [p[i],p[j]]=[p[j],p[i]]; }
+    if (p.every((v,i)=>v!==i)) return p;
+  }
+}
+function parseList(text){ // "Nome; telefone" por linha (aceita ; , ou TAB)
+  const people=[], errors=[], seenP=new Map(), seenN=new Map();
+  String(text).split(/\r?\n/).forEach((line,i)=>{
+    if (!line.trim()) return;
+    const m = line.split(/[;\t]|,(?=[^,]*$)/);
+    const name = (m[0]||'').trim().replace(/\s+/g,' ');
+    const phone = normalizePhone(m[1]);
+    const ln = i+1;
+    if (!name || !m[1]) return errors.push(`Linha ${ln}: use o formato "Nome; telefone".`);
+    if (!phone) return errors.push(`Linha ${ln} (${name}): telefone inválido. Use celular com DDD, 11 dígitos.`);
+    const key = name.toLowerCase();
+    if (seenP.has(phone)) return errors.push(`Linha ${ln} (${name}): telefone repetido (já usado na linha ${seenP.get(phone)}).`);
+    if (seenN.has(key)) return errors.push(`Linha ${ln}: nome "${name}" repetido (linha ${seenN.get(key)}).`);
+    seenP.set(phone,ln); seenN.set(key,ln);
+    people.push({name, phone});
+  });
+  if (!errors.length && people.length<2) errors.push('Cadastre pelo menos 2 participantes.');
+  return {people, errors};
+}
+const b64u = { enc:u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
+  dec:s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)) };
+async function sealPayload(obj){ // AES-GCM, chave aleatória por link; tudo fica no #fragmento (não vai a servidor)
+  const key = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await crypto.subtle.importKey('raw',key,'AES-GCM',false,['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj))));
+  const all = new Uint8Array(28+ct.length); all.set(key); all.set(iv,16); all.set(ct,28);
+  return b64u.enc(all);
+}
+async function openPayload(token){
+  const all = b64u.dec(token), k = await crypto.subtle.importKey('raw',all.slice(0,16),'AES-GCM',false,['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(16,28)},k,all.slice(28));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+/* ===== FIM DA LÓGICA PURA ===== */
+
+const STORE='amigoSecretoSevenHub2026';
+const DEFAULT_EVENT={d:'17/12/2026 (quinta-feira)',h:'19h',l:'Pizzaria Holanda — Cidade Nova, Marabá',m:'Que a nossa confraternização seja cheia de alegria! Feliz Natal!'};
+const app=document.getElementById('app');
+const h=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==='on')for(const[ev,fn]of Object.entries(v))e.addEventListener(ev,fn);else if(k==='class')e.className=v;else e.setAttribute(k,v)}kids.flat().forEach(c=>e.append(c instanceof Node?c:document.createTextNode(c??'')));return e};
+const toast=msg=>{const t=h('div',{class:'toast'},msg);document.body.append(t);setTimeout(()=>t.remove(),2000)};
+const copy=async(txt,msg='Copiado!')=>{try{await navigator.clipboard.writeText(txt);toast(msg)}catch{prompt('Copie:',txt)}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(STORE))||{}}catch{return{}}};
+const save=s=>{try{localStorage.setItem(STORE,JSON.stringify(s))}catch{}};
+
+function snow(){for(let i=0;i<18;i++){const s=h('div',{class:'snow'},'❄');s.style.left=Math.random()*100+'vw';s.style.fontSize=(8+Math.random()*12)+'px';s.style.animationDuration=(7+Math.random()*8)+'s';s.style.animationDelay=(-Math.random()*10)+'s';document.body.append(s)}}
+function confetti(){const c=['#C8102E','#F26B5B','#D4AF37','#FFFFFF'];for(let i=0;i<90;i++){const e=h('div',{class:'confetti'});e.style.left=Math.random()*100+'vw';e.style.background=c[i%4];e.style.animationDelay=Math.random()*.8+'s';document.body.append(e);setTimeout(()=>e.remove(),4000)}}
+
+function eventCard(ev){return h('div',{class:'card'},h('h2',{},'🎄 Confraternização 2026'),
+  h('div',{class:'info'},h('b',{},'Data'),ev.d,h('b',{},'Horário'),ev.h,h('b',{},'Local'),ev.l),
+  ev.m?h('p',{class:'muted',style:'margin-top:12px'},ev.m):'')}
+
+/* ===== TELA INICIAL ===== */
+function home(){
+  app.replaceChildren(
+    h('div',{class:'card center'},h('h1',{},'Amigo Secreto ',h('span',{},'Seven Hub 2026')),
+      h('p',{style:'margin-top:12px'},'🎁 Para descobrir seu amigo secreto, abra o link individual que você recebeu pelo WhatsApp.'),
+      h('p',{class:'muted',style:'margin-top:10px'},'Não recebeu? Fale com a organização da confraternização.')),
+    eventCard(DEFAULT_EVENT));
+}
+
+/* ===== PARTICIPANTE ===== */
+async function participant(token){
+  let data;
+  try{data=await openPayload(token)}catch{
+    app.replaceChildren(h('div',{class:'card center'},h('h1',{},'Link inválido'),h('p',{style:'margin-top:10px'},'Este link está incompleto ou foi alterado. Peça um novo link à organização.')));return;
+  }
+  const step1=h('div',{class:'card center'},h('h1',{},'Olá! 🎅'),h('p',{style:'margin-top:12px'},'Você é'),
+    h('div',{class:'big-name',style:'font-size:24px'},data.g),h('p',{},'?'),
+    h('div',{class:'row'},h('button',{class:'btn gold',on:{click:()=>{step1.classList.add('hidden');step2.classList.remove('hidden')}}},'Sim, sou eu'),
+      h('button',{class:'btn ghost',on:{click:()=>{step1.replaceChildren(h('h1',{},'Ops!'),h('p',{style:'margin-top:10px'},'Este link é pessoal e não é seu. Feche esta página e fale com a organização. Não conte nada a ninguém! 🤫'))}}},'Não sou eu')));
+  const gift=h('div',{class:'gift',role:'button','aria-label':'Abrir meu presente'},h('div',{class:'box'}),h('div',{class:'lid'}),h('div',{class:'rv'}),h('div',{class:'bow'}));
+  const result=h('div',{class:'hidden reveal'},h('p',{},'Seu amigo secreto é:'),h('div',{class:'big-name'},data.r),
+    h('div',{class:'row'},h('button',{class:'btn sm ghost',on:{click:()=>copy(data.r,'Nome copiado')}},'Copiar nome')),
+    h('p',{class:'muted',style:'margin-top:14px'},'Guarde segredo! Você pode abrir este mesmo link de novo sempre que quiser.'));
+  const openBtn=h('button',{class:'btn'},'🎁 Abrir meu presente');
+  const open=()=>{if(gift.classList.contains('open'))return;openBtn.remove();gift.classList.add('shake');
+    setTimeout(()=>{gift.classList.add('open');confetti();setTimeout(()=>{result.classList.remove('hidden')},500)},1500)};
+  openBtn.onclick=open;gift.onclick=open;
+  const step2=h('div',{class:'card center hidden'},h('h1',{},'Tem um presente para você, ',h('span',{},data.g.split(' ')[0]),'!'),gift,openBtn,result);
+  app.replaceChildren(step1,step2,eventCard(data.e||DEFAULT_EVENT));
+}
+
+/* ===== ADMINISTRAÇÃO (local, neste navegador) ===== */
+function admin(){
+  const st=load(); st.ev=st.ev||{...DEFAULT_EVENT};
+  const base=location.origin+location.pathname;
+  const box=h('div');
+  const render=()=>{
+    box.replaceChildren();
+    if(!st.draw){
+      const f=k=>h('input',{value:st.ev[k],on:{input:e=>{st.ev[k]=e.target.value;save(st)}}});
+      const ta=h('textarea',{placeholder:'Maria da Silva; (94) 99999-1111\nJoão Souza; 94 98888-2222'});ta.value=st.list||'';
+      ta.oninput=()=>{st.list=ta.value;save(st)};
+      const msg=h('div');
+      const check=()=>{const r=parseList(ta.value);msg.replaceChildren(r.errors.length?h('div',{class:'err'},...r.errors.map(e=>h('div',{},'• '+e))):h('div',{class:'ok'},`✔ ${r.people.length} participantes válidos.`));return r};
+      box.append(
+        h('div',{class:'card'},h('h2',{},'1. Dados do evento'),h('label',{},'Data'),f('d'),h('label',{},'Horário'),f('h'),h('label',{},'Local'),f('l'),h('label',{},'Mensagem de boas-vindas'),f('m')),
+        h('div',{class:'card'},h('h2',{},'2. Participantes'),h('p',{class:'muted'},'Um por linha: Nome completo; telefone com DDD. Pode colar direto do Excel (2 colunas).'),
+          h('label',{},'Lista'),ta,msg,
+          h('div',{class:'row'},h('button',{class:'btn ghost sm',on:{click:check}},'Validar lista'),
+            h('button',{class:'btn gold',on:{click:async()=>{const r=check();if(r.errors.length)return;
+              if(!confirm(`Realizar o sorteio com ${r.people.length} participantes?\n\nDepois de enviar os links, NÃO refaça o sorteio: os links antigos continuariam mostrando o resultado antigo.`))return;
+              const p=derangement(r.people.length);
+              const ev={...st.ev};
+              const rows=[];
+              for(let i=0;i<r.people.length;i++){const g=r.people[i],rc=r.people[p[i]];
+                if(g===rc)throw new Error('autossorteio');
+                rows.push({g:g.name,ph:g.phone,r:rc.name,link:base+'#p='+await sealPayload({g:g.name,r:rc.name,e:ev}),sent:false})}
+              const recips=new Set(rows.map(x=>x.r));if(recips.size!==rows.length)throw new Error('duplicidade');
+              st.draw={at:new Date().toLocaleString('pt-BR'),rows};save(st);render();}}},'🎲 Realizar sorteio'))));
+    } else {
+      const rows=st.draw.rows, sent=rows.filter(r=>r.sent).length;
+      let show=false;
+      const tbl=h('table');
+      const draw=()=>{tbl.replaceChildren(h('tr',{},h('th',{},'Participante'),h('th',{},show?'Tirou':''),h('th',{},'Enviar')),
+        ...rows.map(r=>{
+          const txt=`Olá, ${r.g.split(' ')[0]}! 🎄 Chegou a hora do Amigo Secreto da confraternização Seven Hub 2026. Abra seu link pessoal (não compartilhe): ${r.link}`;
+          return h('tr',{},h('td',{},r.g,h('div',{class:'muted',style:'font-size:11px'},formatPhone(r.ph)+(r.sent?' · ✔ enviado':''))),
+            h('td',{style:'color:var(--dourado);font-weight:700'},show?r.r:''),
+            h('td',{},h('a',{class:'btn sm',target:'_blank',rel:'noopener',href:`https://wa.me/55${r.ph}?text=${encodeURIComponent(txt)}`,on:{click:()=>{r.sent=true;save(st);setTimeout(render,300)}}},'WhatsApp'),' ',
+              h('button',{class:'btn sm ghost',style:'margin-top:4px',on:{click:()=>copy(r.link,'Link copiado')}},'Link')))}))};
+      draw();
+      const csv=withR=>{const head=['Participante','Telefone',...(withR?['Tirou']:[]),'Link'];
+        const lines=[head,...rows.map(r=>[r.g,formatPhone(r.ph),...(withR?[r.r]:[]),r.link])].map(a=>a.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';'));
+        const a=h('a',{href:URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'})),download:withR?'amigo-secreto-resultado-completo.csv':'amigo-secreto-links.csv'});a.click()};
+      box.append(
+        h('div',{class:'card center'},h('h2',{},'Sorteio realizado'),h('p',{class:'muted'},'Em '+st.draw.at),
+          h('div',{class:'stats'},h('div',{class:'stat'},h('b',{},rows.length),'participantes'),h('div',{class:'stat'},h('b',{},sent),'links enviados'),h('div',{class:'stat'},h('b',{},Math.round(sent/rows.length*100)+'%'),'concluído'))),
+        h('div',{class:'card'},h('h2',{},'Enviar links'),h('p',{class:'muted'},'Toque em WhatsApp para abrir a conversa com a mensagem pronta. Cada link só mostra o resultado daquela pessoa.'),
+          h('div',{class:'row',style:'justify-content:flex-start'},h('button',{class:'btn sm ghost',on:{click:()=>{show=!show;draw()}}},'Exibir/Ocultar quem tirou quem')),tbl),
+        h('div',{class:'card'},h('h2',{},'Backup'),h('p',{class:'muted'},'Os dados ficam só neste navegador. Baixe o backup e guarde em local seguro.'),
+          h('div',{class:'row'},h('button',{class:'btn sm gold',on:{click:()=>csv(false)}},'CSV só com links'),h('button',{class:'btn sm ghost',on:{click:()=>csv(true)}},'CSV completo (com resultado)'))),
+        h('div',{class:'card center'},h('button',{class:'btn sm ghost',on:{click:()=>{
+          if(prompt('Isto APAGA o sorteio atual. Links já enviados continuarão mostrando o resultado antigo.\n\nDigite REFAZER para confirmar:')!=='REFAZER')return;
+          delete st.draw;save(st);render();}}},'Refazer sorteio (apagar o atual)')));
+    }
+  };
+  app.replaceChildren(h('div',{class:'card center'},h('h1',{},'Painel do ',h('span',{},'organizador'))),box);
+  render();
+}
+
+function route(){const hs=location.hash;
+  if(hs.startsWith('#p='))participant(hs.slice(3));else if(hs==='#admin')admin();else home();
+  window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);snow();route();
+</script>
+</body>
+</html>
