@@ -42,7 +42,7 @@ label input{margin-top:4px;font-weight:600}
 <section id="home">
 <svg id="art" viewBox="0 0 800 460" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Árvore de Natal enfeitada com bolas de bingo, com o nome Menezes em um varal"></svg>
 <div class="b"><div class="t"><h1>Bingo da Família Menezes</h1><p>Hoje a ceia tem sorteio. Leia o QR code da TV com a câmera do celular para pegar a sua cartela.</p></div>
-<form id="join"><label for="jcode">Código da rodada, se o QR code não abrir a cartela<input id="jcode" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Código que está na TV"></label><button class="go">Abrir minha cartela</button></form><p id="jmsg" role="status"></p>
+<form id="join"><label for="jcode">Código da rodada, se o QR code não abrir a cartela<input id="jcode" maxlength="24" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Código que está na TV"></label><button class="go">Abrir minha cartela</button></form><p id="jmsg" role="status"></p>
 <div class="row" style="margin-top:14px"><button id="toHost">Comandar o sorteio na TV</button></div>
 <ol><li><b>Leia o QR code da TV</b>Sua cartela abre no celular, sem instalar nada.</li><li><b>Pinte o que for sorteado</b>Número que ainda não saiu não pinta.</li><li><b>Fechou? Grite!</b>O sorteio para sozinho e a TV confere quem ganhou.</li></ol></div>
 </section>
@@ -99,7 +99,7 @@ textarea::placeholder{color:#ffffffa0}
 <section id="host" hidden>
 <div class="wrap" style="padding-bottom:0"><div class="top"><h1>Bingo da Família Menezes</h1><div class="row"><button id="voice">Voz</button><button id="full">Tela cheia</button><button class="home">Início</button></div></div></div>
 <div id="setup" class="wrap" style="padding-top:0"><div class="two">
-<div><h2>Quem vai jogar</h2><label for="names">Um nome por linha<textarea id="names" rows="15" maxlength="900" placeholder="Um nome em cada linha"></textarea></label><p id="ncount"></p></div>
+<div><h2>Quantas cartelas</h2><div class="row" id="qrow" style="flex-wrap:nowrap;max-width:300px"><button data-d="-1" aria-label="Menos uma cartela">−</button><input id="qty" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Quantidade de cartelas" style="text-align:center;font-size:24px;font-weight:800"><button data-d="1" aria-label="Mais uma cartela">+</button></div><p id="ncount" style="margin:10px 0 24px"></p><h2>Nomes, se quiser</h2><label for="names">Um por linha: o primeiro fica com a cartela 1<textarea id="names" rows="8" maxlength="900" placeholder="Um nome em cada linha"></textarea></label></div>
 <div><h2>Prêmios</h2><label for="p0">Primeira linha<input id="p0" maxlength="60" placeholder="O que ganha?"></label><label for="p1">Primeiros quatro cantos<input id="p1" maxlength="60" placeholder="O que ganha?"></label><label for="p2">Cartela cheia<input id="p2" maxlength="60" placeholder="O que ganha?"></label>
 <h2 style="margin-top:24px">Números em cada cartela</h2><div class="row" id="rows" role="group" aria-label="Números em cada cartela"></div><p id="est" style="margin-top:10px"></p>
 <h2 style="margin-top:24px">Ritmo</h2><div class="row" id="pace" role="group" aria-label="Ritmo"></div>
@@ -2412,12 +2412,13 @@ var qrcode = function() {
 }));
 
 </script>
+<script src="mqtt.min.js"></script>
 <script>
 {
-/* A TV e os celulares trocam só três avisos, por um canal público do ntfy.sh, sem nomes:
+/* A TV e os celulares trocam só três avisos, por servidores MQTT públicos, sem nomes:
    j = cartelas escolhidas, go = começou, next = nova rodada. Depois do "go", cada aparelho
    calcula sozinho a sequência e os horários a partir do código, sem depender da internet. */
-const LINK=location.href.split('#')[0],NET='https://ntfy.sh/',EPOCH=Date.UTC(2026,11,1),SHOW=3000,HIDE=15000,PAUSE=40000;
+const MAX=50,LINK=location.href.split('#')[0],BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],EPOCH=Date.UTC(2026,11,1),SHOW=3000,HIDE=15000,PAUSE=40000;
 const $=i=>document.getElementById(i),L='MENEZES',OPT=[[10,2,2],[15,3,2],[18,3,1],[20,3,0],[24,4,1],[30,5,1]],PRIZE=['Linha','Quatro cantos','Cartela cheia'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8c1023" d="M12 1l3.200 7 7.600.8-5.700 5.100 1.700 7.500L12 17.500l-6.800 3.900 1.700-7.500L1.200 8.800 8.800 8z"/></svg>';
@@ -2426,13 +2427,14 @@ const NAMED=['{n}, larga o pernil e olha a cartela!','{n} jura que só falta um!
 const PLAIN=['Quem tem, marca. Quem não tem, come mais uma rabanada!','Olha a cartela, não a sobremesa!','Quem não marcou lava a louça!','Tem alguém quieto demais nessa mesa!','Não vale espiar a cartela do lado!','Esse saiu quentinho do forno!','Segura a emoção, família!'];
 
 
-const KH='bingo-menezes-3-tv',KP='bingo-menezes-3-cel',b36=(n,w)=>n.toString(36).padStart(w,'0');
+const KH='bingo-menezes-4-tv',KP='bingo-menezes-4-cel',b36=(n,w)=>n.toString(36).padStart(w,'0');
 const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
-let S={names:'',prizes:['','',''],voice:true,pace:9,rows:3,room:'',code:'',prev:'',over:{}};
+let S={names:'',prizes:['','',''],qty:15,voice:true,pace:9,rows:3,room:'',code:'',prev:'',over:{}};
 let C={dev:b36(rnd(2176782336),6),off:0,plays:{}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},got=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=()=>put(KH,S),keep=()=>put(KP,C);
-const people=()=>S.names.split(/[\n,;]/).map(s=>s.trim()).filter(Boolean).slice(0,35);
+const people=()=>S.names.split(/[\n,;]/).map(s=>s.trim()).filter(Boolean).slice(0,MAX);
+const many=()=>Math.max(S.qty,people().length);
 const letter=n=>L[Math.floor((n-1)/10)];
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function nums(seed,o){
@@ -2447,19 +2449,19 @@ function wins(g,on){
   return{w:[Array.from({length:R},(_,r)=>r).some(r=>[0,1,2,3,4,5,6].every(c=>ok(r*7+c))),[0,6,7*R-7,7*R-1].every(ok),!miss],miss};
 }
 /* sala = 5 de sorte + cartelas + ritmo + opção; rodada = sala + 5 do início + cartelas em jogo */
-const makeRoom=(n,pace,opt)=>b36(rnd(60466176),5)+b36(n,1)+b36(pace,1)+opt;
+const makeRoom=(n,pace,opt)=>b36(rnd(60466176),5)+b36(n,2)+b36(pace,1)+opt;
 function roomOf(c){
-  if(!/^[0-9a-z]{7}[0-5]$/.test(c||''))return null;
-  const seed=parseInt(c.slice(0,5),36),n=parseInt(c[5],36),pace=parseInt(c[6],36)*1000,opt=+c[7];
-  return n&&pace>=3000?{id:c,seed,n,pace,opt,card:i=>nums((seed+i*7919)|0,opt)}:null;
+  if(!/^[0-9a-z]{8}[0-5]$/.test(c||''))return null;
+  const seed=parseInt(c.slice(0,5),36),n=parseInt(c.slice(5,7),36),pace=parseInt(c[7],36)*1000,opt=+c[8];
+  return n&&n<=MAX&&pace>=3000?{id:c,seed,n,pace,opt,card:i=>nums((seed+i*7919)|0,opt)}:null;
 }
 const makeCode=(room,start,ids)=>room+b36(Math.round((start-EPOCH)/1000),5)+ids.reduce((a,i)=>a+2**(i-1),0).toString(36);
 const memo={};
 function round(code){
-  if(!/^[0-9a-z]{14,20}$/.test(code||''))return null;
+  if(!/^[0-9a-z]{15,24}$/.test(code||''))return null;
   if(memo[code])return memo[code];
-  const M=roomOf(code.slice(0,8));if(!M)return null;
-  const t0=parseInt(code.slice(8,13),36),start=EPOCH+t0*1000,mask=parseInt(code.slice(13),36);
+  const M=roomOf(code.slice(0,9));if(!M)return null;
+  const t0=parseInt(code.slice(9,14),36),start=EPOCH+t0*1000,mask=parseInt(code.slice(14),36);
   const ids=Array.from({length:M.n},(_,i)=>i+1).filter(i=>Math.floor(mask/2**(i-1))%2);if(!ids.length)return null;
   const r=rng(Math.imul(M.seed+t0,1597334677)),bag=Array.from({length:70},(_,i)=>i+1);
   for(let i=69;i;i--){const j=Math.floor(r()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
@@ -2481,37 +2483,49 @@ function at(R,now){
 const press=(id,list,cur)=>$(id).innerHTML=list.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('');
 
 /* canal */
-let net={id:'',own:{}};
-async function send(id,msg){
-  for(let i=0;i<4;i++){try{const u=NET+'bingo-menezes-'+id,t=JSON.stringify(msg),r=await(i%2?fetch(u,{method:'POST',body:t}):fetch(u+'/publish?message='+encodeURIComponent(t),{cache:'no-store'}));if(r.ok)return true}catch(e){}await new Promise(f=>setTimeout(f,1500*(i+1)))}
-  return false;
+let net={id:'',own:{},j:{}};
+const topic=(id,x)=>`bingo-menezes/${id}/${x}`;
+const lines=BROKERS.map(u=>{
+  const c=mqtt.connect(u,{protocolVersion:5,clean:true,reconnectPeriod:4000,connectTimeout:9000,keepalive:30});
+  c.on('connect',()=>{if(net.id)c.subscribe(topic(net.id,'#'));refresh()});
+  c.on('close',()=>refresh());c.on('error',()=>{});
+  c.on('message',(t,b,p)=>{
+    const id=t.split('/')[1];let m;try{m=JSON.parse(b.toString())}catch(e){return}
+    if(id===net.id&&m&&typeof m==='object')hear(m,!p.retain);
+  });
+  return c;
+});
+const up=()=>lines.some(c=>c.connected);
+/* fica gravado no servidor por 12 h, para quem recarregar a página */
+function send(id,x,msg){
+  return new Promise(ok=>{
+    const end=setTimeout(()=>ok(false),12000);
+    for(const c of lines)c.publish(topic(id,x),JSON.stringify(msg),{qos:1,retain:true,properties:{messageExpiryInterval:43200}},e=>{if(!e){clearTimeout(end);ok(true)}});
+  });
 }
 function listen(M){
   if(net.id===M.id)return;
-  net.es?.close();const me=net={id:M.id,own:{},up:null,t:0};
-  const open=()=>{
-    if(net!==me)return;
-    const es=me.es=new EventSource(NET+'bingo-menezes-'+M.id+'/sse?since=all');
-    es.onopen=()=>{me.own={};me.t=Date.now();me.up=true;refresh()};
-    es.onerror=()=>{me.up=false;refresh();if(es.readyState===2)setTimeout(open,8000)};
-    es.onmessage=e=>{
-      if(net!==me)return;let m;try{const x=JSON.parse(e.data);if(x.event!=='message')return;m=JSON.parse(x.message)}catch(_){return}
-      if(m.k==='j'&&Array.isArray(m.ids)&&typeof m.d==='string'){
-        for(const i in me.own)if(me.own[i]===m.d)delete me.own[i];
-        m.ids.slice(0,3).forEach(i=>{if(Number.isInteger(i)&&i>0&&i<=M.n&&!me.own[i])me.own[i]=m.d});refresh();
-      }
-      if(view!=='card')return;
-      if(m.k==='go'&&!P.R&&round(m.c)?.M.id===M.id){if(Date.now()-me.t>2500&&Number.isFinite(m.h)){C.off=m.h-Date.now();keep()}go('b-'+m.c)}
-      if(m.k==='next'&&roomOf(m.r)&&m.r!==M.id){const o=mine(),N=roomOf(m.r);if(o.ok&&!C.plays[m.r]){const ids=o.ids.filter(i=>i<=N.n);C.plays[m.r]={ids,m:{},ok:+!!ids.length,sent:0}}go('s-'+m.r)}
-    };
-  };
-  open();
+  const old=net.id;net={id:M.id,own:{},j:{}};
+  for(const c of lines)if(c.connected){if(old)c.unsubscribe(topic(old,'#'));c.subscribe(topic(M.id,'#'))}
+}
+function hear(m,live){
+  const M=roomOf(net.id);
+  if(m.k==='j'&&typeof m.d==='string'&&Array.isArray(m.ids)&&Number.isFinite(m.t)){
+    if(net.j[m.d]?.t>m.t)return;
+    net.j[m.d]={t:m.t,f:m.t,d:m.d,ids:m.ids.filter(i=>Number.isInteger(i)&&i>0&&i<=M.n).slice(0,3)};
+    net.own={};
+    Object.values(net.j).sort((a,b)=>a.t-b.t||(a.d<b.d?-1:1)).forEach(o=>o.ids.forEach(i=>net.own[i]??=o.d));
+    refresh();
+  }
+  if(view!=='card')return;
+  if(m.k==='go'&&!P.R&&round(m.c)?.M.id===M.id){if(live&&Number.isFinite(m.h)){C.off=m.h-Date.now();keep()}go('b-'+m.c)}
+  if(m.k==='next'&&roomOf(m.r)&&m.r!==M.id){const o=mine(),N=roomOf(m.r);if(o.ok&&!C.plays[m.r]){const ids=o.ids.filter(i=>i<=N.n);C.plays[m.r]={ids,m:{},ok:+!!ids.length,sent:0}}go('s-'+m.r)}
 }
 function refresh(){
   if(view==='host')lobbyList();
   if(view==='card'&&P&&!P.R){
     const me=mine(),lost=me.ids.filter(i=>net.own[i]&&net.own[i]!==C.dev);
-    if(lost.length){me.ids=me.ids.filter(i=>!lost.includes(i));if(me.ok){me.ok=0;note=`A cartela ${lost.join(' e ')} já foi escolhida por outra pessoa. Escolha outra.`;send(P.M.id,{k:'j',d:C.dev,ids:[]})}keep()}
+    if(lost.length){me.ids=me.ids.filter(i=>!lost.includes(i));if(me.ok){me.ok=0;note=`A cartela ${lost.join(' e ')} já foi escolhida por outra pessoa. Escolha outra.`;send(P.M.id,'j/'+C.dev,{k:'j',d:C.dev,ids:[],t:Date.now()+C.off})}keep()}
     if(!me.ok||lost.length)drawPlay();
   }
 }
@@ -2520,7 +2534,7 @@ let view='home',P=null,lastK=-1,note='';
 /* celular */
 const mine=()=>C.plays[P.M.id]||(C.plays[P.M.id]={ids:[],m:{},ok:0,sent:0});
 const pnow=()=>Date.now()+C.off;
-const join=async()=>{const me=mine();me.sent=0;const ok=await send(P.M.id,{k:'j',d:C.dev,ids:me.ids});me.sent=ok?1:-1;keep();tick()};
+const join=async()=>{const me=mine();me.sent=0;const ok=await send(P.M.id,'j/'+C.dev,{k:'j',d:C.dev,ids:me.ids,t:Date.now()+C.off});me.sent=ok?1:-1;keep();tick()};
 function cardMsg(id){
   if(P.R&&!P.R.ids.includes(id))return`<p class="msg win">A cartela ${id} ficou fora desta rodada. Avise quem está comandando.</p>`;
   const m=mine().m[id]||[],{w,miss}=wins(P.M.card(id),x=>m.includes(x)),won=PRIZE.filter((_,i)=>w[i]);
@@ -2557,7 +2571,7 @@ function speak(t){if(!S.voice)return;try{speechSynthesis.cancel();const u=new Sp
 let shown='';
 function hostSetup(){
   press('pace',[[6,'Rápido, 6 s'],[9,'Normal, 9 s'],[13,'Calmo, 13 s']],S.pace);press('rows',OPT.map((o,i)=>[i,o[0]]),S.rows);
-  const n=people().length;$('ncount').textContent=n?`${n} ${n>1?'nomes, um para cada cartela':'nome'}.`:'Sem nomes, ficam 15 cartelas para escolher. Só concorre quem entrar.';
+  const n=people().length;$('ncount').textContent=n>S.qty?`Há ${n} nomes, então serão ${n} cartelas.`:`Serão ${S.qty} cartelas${n?`, ${n} com nome`:''}. Só concorre quem entrar.`;
   $('est').textContent=`${OPT[S.rows][1]} linhas, com ${OPT[S.rows][2]===2?'2 estrelas em cada uma':OPT[S.rows][2]?'1 estrela em cada uma':'1 estrela no meio'}. A estrela já vem marcada.`;
   $('voice').textContent=S.voice?'Voz ligada':'Voz desligada';$('voice').setAttribute('aria-pressed',S.voice);
 }
@@ -2567,7 +2581,7 @@ function lobbyList(){
   $('who').innerHTML=Array.from({length:M.n},(_,i)=>i+1).map(i=>`<li><button data-v="${i}" aria-pressed="${inn.includes(i)}"${R?' disabled':''}><b>${i}</b><span>${esc(p[i-1]||(inn.includes(i)?'No jogo':'Livre'))}</span></button></li>`).join('');
   $('inn').textContent=inn.length?`${inn.length} ${inn.length>1?'cartelas':'cartela'} no jogo`:'Esperando os jogadores';
   $('start').disabled=!inn.length;$('start').hidden=!!R;$('cd').hidden=!R;
-  $('conn').textContent=net.up===false?'Sem contato com os celulares. Toque nos números de quem vai jogar e, depois de começar, peça para lerem o QR code de novo.':'Toque em um número para incluir ou tirar uma cartela.';
+  $('conn').textContent=!up()?'Sem contato com os celulares. Toque nos números de quem vai jogar e, depois de começar, peça para lerem o QR code de novo.':'Toque em um número para incluir ou tirar uma cartela.';
 }
 function hostRound(){
   const M=roomOf(S.room);if(!M)return;listen(M);
@@ -2603,10 +2617,13 @@ function tickHost(){
 }
 $('names').oninput=e=>{S.names=e.target.value;save();hostSetup()};
 [0,1,2].forEach(i=>$('p'+i).oninput=e=>{S.prizes[i]=e.target.value;save()});
+const setQty=n=>{S.qty=Math.min(MAX,Math.max(1,n));save();hostSetup()};
+$('qty').oninput=e=>{const n=parseInt(e.target.value);if(n>0)setQty(n)};$('qty').onblur=()=>$('qty').value=S.qty;
+$('qrow').onclick=e=>{const d=+e.target.dataset?.d;if(d){setQty(S.qty+d);$('qty').value=S.qty}};
 for(const k of['pace','rows'])$(k).onclick=e=>{const v=e.target.dataset?.v;if(v){S[k]=+v;save();hostSetup()}};
-$('open').onclick=()=>{S.room=makeRoom(people().length||15,S.pace,S.rows);S.code='';S.over={};if(roomOf(S.prev))send(S.prev,{k:'next',r:S.room});S.prev='';save();hostRound();tick();scrollTo(0,0)};
+$('open').onclick=()=>{S.room=makeRoom(many(),S.pace,S.rows);S.code='';S.over={};if(roomOf(S.prev))send(S.prev,'next',{k:'next',r:S.room});S.prev='';save();hostRound();tick();scrollTo(0,0)};
 $('who').onclick=e=>{const v=+e.target.closest('button')?.dataset.v;if(!v||S.code)return;S.over[v]=!chosen().includes(v);save();lobbyList()};
-$('start').onclick=()=>{const ids=chosen();if(!ids.length)return;S.code=makeCode(S.room,Date.now()+12000,ids);save();send(S.room,{k:'go',c:S.code,h:Date.now()});speak('Vai começar o bingo da Família Menezes!');hostRound();tick();scrollTo(0,0)};
+$('start').onclick=()=>{const ids=chosen();if(!ids.length)return;S.code=makeCode(S.room,Date.now()+12000,ids);save();send(S.room,'go',{k:'go',c:S.code,h:Date.now()});speak('Vai começar o bingo da Família Menezes!');hostRound();tick();scrollTo(0,0)};
 $('voice').onclick=()=>{S.voice=!S.voice;if(!S.voice)try{speechSynthesis.cancel()}catch(e){}save();hostSetup()};
 $('full').onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{})}catch(e){}};
 {const b=$('reset'),t=b.textContent;let h=0;const off=()=>{clearTimeout(h);h=0;b.textContent=t};b.onclick=()=>{if(h){off();S.prev=S.room;S.room=S.code='';save();try{speechSynthesis.cancel()}catch(e){}tick();scrollTo(0,0)}else{b.textContent='Toque de novo para encerrar';h=setTimeout(off,3500)}}}
@@ -2646,11 +2663,11 @@ addEventListener('hashchange',show);setInterval(tick,250);
 
 
 {
-  const h=got(KH)||{},o=got('bingo-menezes-2')||{},c=got(KP);
+  const h=got(KH)||{},o=got('bingo-menezes-3-tv')||got('bingo-menezes-2')||{},c=got(KP);
   for(const k of['names','prizes','voice','pace','rows'])if(o[k]!==undefined)S[k]=o[k];
   S={...S,...h};if(!OPT[S.rows])S.rows=3;if(!(S.pace>=6))S.pace=9;
   if(c?.dev&&c.plays)C={...C,...c};keep();
-  $('names').value=S.names;S.prizes.forEach((p,i)=>$('p'+i).value=p);show();
+  if(!(S.qty>=1&&S.qty<=MAX))S.qty=15;$('qty').value=S.qty;$('names').value=S.names;S.prizes.forEach((p,i)=>$('p'+i).value=p);show();
 }
 }
 </script></body></html>
