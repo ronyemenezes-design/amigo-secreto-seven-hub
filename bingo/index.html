@@ -68,7 +68,7 @@ label input{margin-top:4px;font-weight:600}
 </style>
 <section id="card" hidden><div class="wrap" style="padding-top:0">
 <div id="live" role="status"><span class="d" id="lnum"></span><b id="ltxt"></b></div>
-<div id="choose"><h1 style="font-size:32px">Qual é a sua cartela?</h1><p style="margin-top:8px">Se o seu nome estiver na TV, toque no número dele. Números apagados já têm dono. Se for jogar também por alguém sem celular, escolha até 3.</p><p id="note" role="alert" style="background:var(--gold);color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:12px" hidden></p><div id="pick"></div><button class="go" id="play">Jogar</button></div>
+<div id="choose"><h1 style="font-size:32px">Qual é a sua cartela?</h1><p style="margin-top:8px">Se o seu nome estiver na TV, toque no número dele. Números apagados já têm dono. É uma cartela por pessoa.</p><p id="note" role="alert" style="background:var(--gold);color:var(--ink);border-radius:12px;padding:10px 12px;margin-top:12px" hidden></p><div id="pick"></div><button class="go" id="play">Jogar</button></div>
 <div id="game"><div id="cards"></div><button id="change" style="margin-top:24px">Escolher outra cartela</button>
 <details><summary>O número daqui está diferente da TV?</summary><p>O relógio do celular está fora de hora. Digite o número que está na TV agora para acertar.</p><form id="clock" class="row"><input id="tvn" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Número que está na TV" placeholder="Número na TV"><button class="go">Acertar</button></form><p id="cmsg" role="status"></p></details></div>
 </div></section>
@@ -2513,14 +2513,14 @@ function hear(m,live){
   const M=roomOf(net.id);
   if(m.k==='j'&&typeof m.d==='string'&&Array.isArray(m.ids)&&Number.isFinite(m.t)){
     if(net.j[m.d]?.t>m.t)return;
-    net.j[m.d]={t:m.t,f:m.t,d:m.d,ids:m.ids.filter(i=>Number.isInteger(i)&&i>0&&i<=M.n).slice(0,3)};
+    net.j[m.d]={t:m.t,f:m.t,d:m.d,ids:m.ids.filter(i=>Number.isInteger(i)&&i>0&&i<=M.n).slice(0,1)};
     net.own={};
     Object.values(net.j).sort((a,b)=>a.t-b.t||(a.d<b.d?-1:1)).forEach(o=>o.ids.forEach(i=>net.own[i]??=o.d));
     refresh();
   }
   if(view!=='card')return;
   if(m.k==='go'&&!P.R&&round(m.c)?.M.id===M.id){if(live&&Number.isFinite(m.h)){C.off=m.h-Date.now();keep()}go('b-'+m.c)}
-  if(m.k==='next'&&roomOf(m.r)&&m.r!==M.id){const o=mine(),N=roomOf(m.r);if(o.ok&&!C.plays[m.r]){const ids=o.ids.filter(i=>i<=N.n);C.plays[m.r]={ids,m:{},ok:+!!ids.length,sent:0}}go('s-'+m.r)}
+  if(m.k==='next'&&roomOf(m.r)&&m.r!==M.id){const o=mine(),N=roomOf(m.r);if(o.ok&&!C.plays[m.r]){const ids=o.ids.filter(i=>i<=N.n).slice(0,1);C.plays[m.r]={ids,m:{},ok:+!!ids.length,sent:0}}go('s-'+m.r)}
 }
 function refresh(){
   if(view==='host')lobbyList();
@@ -2542,12 +2542,12 @@ function cardMsg(id){
   return won.length?`<p class="msg win">${won.join(' e ')}! Grite: cartela ${id}!</p>`:`<p class="msg">${miss===1?'Falta só 1 número para a cartela cheia!':miss<=3?`Faltam só ${miss} para a cartela cheia!`:'Só pinta número que já foi sorteado.'}</p>`;
 }
 function drawPlay(){
-  const me=mine(),all=P.R?P.R.ids:Array.from({length:P.M.n},(_,i)=>i+1);
+  const me=mine();if(!me.ok&&me.ids.length>1)me.ids=[];const all=P.R?P.R.ids:Array.from({length:P.M.n},(_,i)=>i+1);
   $('choose').hidden=!!me.ok;$('game').hidden=!me.ok;$('change').hidden=!!P.R;$('note').textContent=note;$('note').hidden=!note;
   fill('pick',all.map(i=>{const t=net.own[i]&&net.own[i]!==C.dev;return`<button data-v="${i}" aria-pressed="${me.ids.includes(i)}"${t?' disabled':''}>${i}</button>`}).join(''));$('play').disabled=!me.ids.length;
   if(me.ok)$('cards').innerHTML=me.ids.map(id=>`<article class="k" data-id="${id}"><header class="d">Cartela ${id}</header><div class="g">${[...L].map(x=>`<i class="d">${x}</i>`).join('')}${P.M.card(id).map(n=>{const on=(me.m[id]||[]).includes(n);return!n?`<div class="c free">${STAR}</div>`:`<button class="c${on?' on':''}" data-n="${n}" aria-pressed="${on}">${n}</button>`}).join('')}</div><div class="m">${cardMsg(id)}</div></article>`).join('');
 }
-$('pick').onclick=e=>{const v=+e.target.dataset?.v;if(!v)return;note='';const a=mine().ids,p=a.indexOf(v);if(p>=0)a.splice(p,1);else{if(a.length>2)a.shift();a.push(v)}keep();drawPlay()};
+$('pick').onclick=e=>{const v=+e.target.dataset?.v;if(!v)return;note='';mine().ids=[v];keep();drawPlay()};
 $('play').onclick=()=>{mine().ok=1;note='';keep();if(!P.R)join();drawPlay();tick();scrollTo(0,0)};
 $('change').onclick=()=>{mine().ok=0;keep();drawPlay();scrollTo(0,0)};
 $('cards').onclick=e=>{
