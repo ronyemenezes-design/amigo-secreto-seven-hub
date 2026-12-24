@@ -2483,6 +2483,7 @@ function at(R,now){
 const press=(id,list,cur)=>$(id).innerHTML=list.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('');
 
 /* canal */
+const same={},fill=(id,h)=>{if(same[id]!==h){same[id]=h;$(id).innerHTML=h}};
 let net={id:'',own:{},j:{}};
 const topic=(id,x)=>`bingo-menezes/${id}/${x}`;
 const lines=BROKERS.map(u=>{
@@ -2543,7 +2544,7 @@ function cardMsg(id){
 function drawPlay(){
   const me=mine(),all=P.R?P.R.ids:Array.from({length:P.M.n},(_,i)=>i+1);
   $('choose').hidden=!!me.ok;$('game').hidden=!me.ok;$('change').hidden=!!P.R;$('note').textContent=note;$('note').hidden=!note;
-  $('pick').innerHTML=all.map(i=>{const t=net.own[i]&&net.own[i]!==C.dev;return`<button data-v="${i}" aria-pressed="${me.ids.includes(i)}"${t?' disabled':''}>${i}</button>`}).join('');$('play').disabled=!me.ids.length;
+  fill('pick',all.map(i=>{const t=net.own[i]&&net.own[i]!==C.dev;return`<button data-v="${i}" aria-pressed="${me.ids.includes(i)}"${t?' disabled':''}>${i}</button>`}).join(''));$('play').disabled=!me.ids.length;
   if(me.ok)$('cards').innerHTML=me.ids.map(id=>`<article class="k" data-id="${id}"><header class="d">Cartela ${id}</header><div class="g">${[...L].map(x=>`<i class="d">${x}</i>`).join('')}${P.M.card(id).map(n=>{const on=(me.m[id]||[]).includes(n);return!n?`<div class="c free">${STAR}</div>`:`<button class="c${on?' on':''}" data-n="${n}" aria-pressed="${on}">${n}</button>`}).join('')}</div><div class="m">${cardMsg(id)}</div></article>`).join('');
 }
 $('pick').onclick=e=>{const v=+e.target.dataset?.v;if(!v)return;note='';const a=mine().ids,p=a.indexOf(v);if(p>=0)a.splice(p,1);else{if(a.length>2)a.shift();a.push(v)}keep();drawPlay()};
@@ -2578,7 +2579,7 @@ function hostSetup(){
 const chosen=()=>{const M=roomOf(S.room);return Array.from({length:M?.n||0},(_,i)=>i+1).filter(i=>S.over[i]??!!net.own[i])};
 function lobbyList(){
   const M=roomOf(S.room);if(!M)return;const R=round(S.code),inn=R?R.ids:chosen(),p=people();
-  $('who').innerHTML=Array.from({length:M.n},(_,i)=>i+1).map(i=>`<li><button data-v="${i}" aria-pressed="${inn.includes(i)}"${R?' disabled':''}><b>${i}</b><span>${esc(p[i-1]||(inn.includes(i)?'No jogo':'Livre'))}</span></button></li>`).join('');
+  fill('who',Array.from({length:M.n},(_,i)=>i+1).map(i=>`<li><button data-v="${i}" aria-pressed="${inn.includes(i)}"${R?' disabled':''}><b>${i}</b><span>${esc(p[i-1]||(inn.includes(i)?'No jogo':'Livre'))}</span></button></li>`).join(''));
   $('inn').textContent=inn.length?`${inn.length} ${inn.length>1?'cartelas':'cartela'} no jogo`:'Esperando os jogadores';
   $('start').disabled=!inn.length;$('start').hidden=!!R;$('cd').hidden=!R;
   $('conn').textContent=!up()?'Sem contato com os celulares. Toque nos números de quem vai jogar e, depois de começar, peça para lerem o QR code de novo.':'Toque em um número para incluir ou tirar uma cartela.';
